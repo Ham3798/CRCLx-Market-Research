@@ -1,0 +1,61 @@
+{
+  "dashboard_name": "CRCLx Prop-AMM Market Research",
+  "stock_upload_table": "dune.ham37988.dataset_crcl_intraday_ohlcv",
+  "queries": [
+    {
+      "file": "sql/q0_token_metadata_check.sql",
+      "name": "CRCLx Q0 Token Metadata Check",
+      "visualization": "table"
+    },
+    {
+      "file": "sql/q1_asset_universe.sql",
+      "name": "CRCLx Q1 Asset Universe",
+      "visualization": "table"
+    },
+    {
+      "file": "sql/q2_dex_coverage.sql",
+      "name": "CRCLx Q2 DEX Coverage",
+      "visualization": "table"
+    },
+    {
+      "file": "sql/q3_session_liquidity.sql",
+      "name": "CRCLx Q3 Session Liquidity",
+      "visualization": "table"
+    },
+    {
+      "file": "sql/q4_route_concentration.sql",
+      "name": "CRCLx Q4 Route Concentration",
+      "visualization": "table"
+    },
+    {
+      "file": "sql/q5_session_vwap.sql",
+      "name": "CRCLx Q5 Session VWAP",
+      "visualization": "line_chart"
+    },
+    {
+      "file": "sql/q6_crcl_spot_join.sql",
+      "name": "CRCLx Q6 CRCL Spot Join",
+      "visualization": "line_chart"
+    },
+    {
+      "file": "sql/q7_reversion_backtest.sql",
+      "name": "CRCLx Q7 Reversion Backtest",
+      "visualization": "table"
+    },
+    {
+      "file": "sql/q8_capacity_screen.sql",
+      "name": "CRCLx Q8 Capacity Screen",
+      "visualization": "table"
+    },
+    {
+      "file": "sql/q9_jupiter_intent_capacity.sql",
+      "name": "CRCLx Q9 Jupiter Intent Capacity",
+      "visualization": "table"
+    },
+    {
+      "file": "sql/q10_evm_presence_scan.sql",
+      "name": "CRCLx Q10 EVM Presence Scan",
+      "visualization": "table"
+    }
+  ]
+}

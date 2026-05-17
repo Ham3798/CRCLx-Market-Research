@@ -1,0 +1,173 @@
+{
+  "dashboard_id": 212568,
+  "name": "CRCLx Prop-AMM Market Research",
+  "slug": "crclx-prop-amm-market-research",
+  "is_private": false,
+  "tags": [],
+  "dashboard_url": "https://dune.com/ham37988/crclx-prop-amm-market-research",
+  "visualization_widgets": [
+    {
+      "widget_id": 2153842,
+      "visualization_id": 11473283,
+      "position": {
+        "row": 68,
+        "col": 0,
+        "size_x": 3,
+        "size_y": 8
+      }
+    },
+    {
+      "widget_id": 2153843,
+      "visualization_id": 11473293,
+      "position": {
+        "row": 68,
+        "col": 3,
+        "size_x": 3,
+        "size_y": 8
+      }
+    },
+    {
+      "widget_id": 2153844,
+      "visualization_id": 11473294,
+      "position": {
+        "row": 76,
+        "col": 0,
+        "size_x": 3,
+        "size_y": 8
+      }
+    },
+    {
+      "widget_id": 2153845,
+      "visualization_id": 11473307,
+      "position": {
+        "row": 76,
+        "col": 3,
+        "size_x": 3,
+        "size_y": 8
+      }
+    },
+    {
+      "widget_id": 2153846,
+      "visualization_id": 11473308,
+      "position": {
+        "row": 84,
+        "col": 0,
+        "size_x": 3,
+        "size_y": 8
+      }
+    },
+    {
+      "widget_id": 2153847,
+      "visualization_id": 11473310,
+      "position": {
+        "row": 84,
+        "col": 3,
+        "size_x": 3,
+        "size_y": 8
+      }
+    },
+    {
+      "widget_id": 2153848,
+      "visualization_id": 11473311,
+      "position": {
+        "row": 92,
+        "col": 0,
+        "size_x": 3,
+        "size_y": 8
+      }
+    },
+    {
+      "widget_id": 2153849,
+      "visualization_id": 11473312,
+      "position": {
+        "row": 92,
+        "col": 3,
+        "size_x": 3,
+        "size_y": 8
+      }
+    },
+    {
+      "widget_id": 2153850,
+      "visualization_id": 11473315,
+      "position": {
+        "row": 100,
+        "col": 0,
+        "size_x": 3,
+        "size_y": 8
+      }
+    },
+    {
+      "widget_id": 2153851,
+      "visualization_id": 11473316,
+      "position": {
+        "row": 100,
+        "col": 3,
+        "size_x": 3,
+        "size_y": 8
+      }
+    }
+  ],
+  "text_widgets": [
+    {
+      "widget_id": 2153836,
+      "text": "# CRCLx Prop-AMM Market Research\n\n**Purpose:** market research for a CRCLx prop-AMM / market-making strategy before deployment.\n\n**Core question:** when US equity markets are closed, does `CRCLx` trade below `CRCL`, and is public on-chain liquidity deep enough to buy that discount and rebalance around the next regular open?\n\n**Decision frame:** this dashboard does not prove a finished arbitrage. It checks whether the market is worth a deeper MM / inventory-rebalancing backtest.\n\n[Scope](#scope) · [Methodology](#methodology) · [Chart Guide](#chart-guide) · [Decision Rules](#decision-rules)",
+      "position": {
+        "row": 0,
+        "col": 0,
+        "size_x": 6,
+        "size_y": 6
+      }
+    },
+    {
+      "widget_id": 2153837,
+      "text": "## Scope\n\n**Asset correction**\n- `CRCL` is treated as a **NYSE / US equity session** asset, not a NASDAQ-specific asset.\n- `CRCLx` is not the common stock itself. It is a tokenized tracker exposure to `CRCL`, so primary issuance/redemption friction and eligibility constraints matter.\n\n**Data boundary**\n- CRCLx DEX execution: `dex_solana.trades`\n- Jupiter routed intent proxy: `jupiter_solana.aggregator_swaps`\n- EVM activity scan: `dex.trades` and `dex_aggregator.trades`\n- CRCL stock reference: external minute OHLCV uploaded to Dune as `dataset_crcl_intraday_ohlcv`\n- Analysis window: recent 60 days\n\n**Important boundary:** Jupiter data is an on-chain routing / intent proxy. It is **not** RFQ, OTC, CEX, internalized liquidity, or private market-maker flow.",
+      "position": {
+        "row": 6,
+        "col": 0,
+        "size_x": 6,
+        "size_y": 12
+      }
+    },
+    {
+      "widget_id": 2153838,
+      "text": "## Methodology\n\n```mermaid\ngraph TD;\n    A[\"CRCL minute OHLCV CSV\"]--\u003eB[\"Dune uploaded table\"];\n    C[\"CRCLx Solana trades from dex_solana.trades\"]--\u003eD[\"Minute CRCLx VWAP\"];\n    B--\u003eE[\"Join by UTC minute\"];\n    D--\u003eE;\n    E--\u003eF[\"Basis = CRCLx VWAP / CRCL close - 1\"];\n    F--\u003eG[\"Find after-hours / pre-market discount entries\"];\n    G--\u003eH[\"Compare with next open_30m basis\"];\n    C--\u003eI[\"Session liquidity and route capacity\"];\n```\n\n**Price construction**\n\n```\nCRCLx minute VWAP = sum(amount_usd) / sum(CRCLx token amount)\nbasis_pct = 100 * (CRCLx minute VWAP / CRCL minute close - 1)\n```\n\n**Session classification**\n- `open_30m`: 09:30-10:00 ET\n- `regular_other`: 10:00-15:30 ET\n- `close_30m`: 15:30-16:00 ET\n- `after_hours`: 16:00-20:00 ET\n- `overnight`: 20:00-04:00 ET\n- `pre_market`: 04:00-09:30 ET\n- `weekend_or_holiday`: weekends; holiday and early-close calendar is a v1 gap\n\n**Why raw trades:** CRCLx strategy prices are rebuilt from actual DEX executions instead of generic token price feeds, because session-level discounts and stale references are the object being tested.",
+      "position": {
+        "row": 18,
+        "col": 0,
+        "size_x": 6,
+        "size_y": 15
+      }
+    },
+    {
+      "widget_id": 2153839,
+      "text": "## Chart Guide\n\n**KPI Summary**\n- Shows matched CRCLx volume, median basis, discount minutes, and discount volume.\n- Use this to decide whether the signal is large enough to discuss.\n\n**Hourly Basis Band**\n- Shows hourly `p10 / median / p90` CRCLx-vs-CRCL basis.\n- Percentile bands are used instead of min/max so isolated outliers do not dominate the chart.\n\n**Session Volume**\n- Compares liquidity across open, regular, close, after-hours, overnight, pre-market, and weekend buckets.\n- Use this to see whether liquidity disappears after the stock market close.\n\n**Route Concentration**\n- Shows whether flow is concentrated in Raydium, Jupiter-routed paths, or other venues.\n- Use this to decide whether a prop-AMM needs routing integration rather than passive quoting only.\n\n**Reversion Summary**\n- Finds after-hours/pre-market minutes where `basis_pct \u003c 0`.\n- Compares them with the next observed `open_30m` basis within 3 days.\n\n**Capacity Screen / Jupiter Intent Capacity**\n- Compares `$1k / $5k / $10k` targets against observed volume, fill size, and Jupiter intent size.\n- Use this as an execution feasibility screen, not a live order-book depth model.",
+      "position": {
+        "row": 33,
+        "col": 0,
+        "size_x": 6,
+        "size_y": 15
+      }
+    },
+    {
+      "widget_id": 2153840,
+      "text": "## Decision Rules\n\n**Go**\n- Discounts appear repeatedly outside regular hours.\n- Next-open basis reversion remains positive after using CRCL minute bars.\n- `$5k` intent or sliced execution looks plausible in the relevant exit window.\n- Route concentration is manageable through Jupiter/Raydium-style routing.\n\n**Borderline**\n- Discounts exist but mostly come from stale close anchors, weekends, or thin overnight periods.\n- `$1k` execution is plausible but `$5k+` capacity is weak.\n\n**No-Go**\n- Discounts disappear against next-open CRCL prices.\n- Exit capacity is too small for intended notional.\n- Expected gross edge cannot cover fees, slippage, inventory risk, and CRCL open-gap risk.\n\n**Current dashboard thesis:** CRCLx public on-chain liquidity and discount/reversion behavior are measurable enough to justify deeper prop-AMM research, but execution should be modeled as sliced MM / inventory rebalancing, not risk-free arbitrage.",
+      "position": {
+        "row": 48,
+        "col": 0,
+        "size_x": 6,
+        "size_y": 12
+      }
+    },
+    {
+      "widget_id": 2153841,
+      "text": "## Caveats\n\n- **Not a risk-free arbitrage:** CRCL can gap at the next open.\n- **Reference price risk:** after the close, CRCL spot is stale or less reliable; CRCLx may be doing real price discovery.\n- **Coverage gap:** Dune captures on-chain DEX data, not CEX, OTC, RFQ, or internalized liquidity.\n- **Calendar gap:** weekends are handled; holidays and early closes are not fully encoded in v1.\n- **Execution gap:** observed fills are a proxy for capacity, not a live orderbook simulation.\n- **Legal/ops gap:** redemption, issuance, custody, and tokenized stock constraints must be checked separately.\n\n**Use this dashboard as a consensus layer:** it answers whether the market is interesting enough for a deeper strategy model, not whether the trade should be deployed unchanged.",
+      "position": {
+        "row": 60,
+        "col": 0,
+        "size_x": 6,
+        "size_y": 8
+      }
+    }
+  ],
+  "param_widgets": []
+}

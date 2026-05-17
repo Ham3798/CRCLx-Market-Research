@@ -1,0 +1,9 @@
+# Raw or generated data should not be committed.
+data/
+results/
+*.csv
+*.png
+
+# Local caches.
+__pycache__/
+.DS_Store
